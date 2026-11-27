@@ -18,6 +18,7 @@ from ..rendering.telegram_markdown import escape_md_v2
 from ..voice import Transcriber, VoiceCancellationResult
 from .ports import InboundMessageHandler
 from .telegram_inbound import (
+    is_allowed_telegram_user,
     telegram_text_message_from_update,
     telegram_voice_request_from_update,
 )
@@ -68,6 +69,10 @@ class TelegramRuntime:
         self.telegram_proxy_url = telegram_proxy_url
         if not self.bot_token:
             logger.warning("TELEGRAM_BOT_TOKEN not set")
+        if not (allowed_user_id and allowed_user_id.strip()):
+            logger.warning(
+                "ALLOWED_TELEGRAM_USER_ID not set; all Telegram messages will be rejected"
+            )
 
         self._application: (
             Application[
@@ -253,6 +258,14 @@ class TelegramRuntime:
     async def _on_start_command(
         self, update: Update, context: ContextTypes.DEFAULT_TYPE
     ) -> None:
+        user = update.effective_user
+        if user is None or not is_allowed_telegram_user(
+            str(user.id), self.allowed_user_id
+        ):
+            logger.warning(
+                "Unauthorized /start attempt from {}", user.id if user else None
+            )
+            return
         if update.message:
             await update.message.reply_text("👋 Hello! I am the Claude Code Proxy Bot.")
         await self._on_telegram_message(update, context)

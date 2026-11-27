@@ -420,6 +420,10 @@ Authentication is enabled, use its token as the client's API key, or add
 `-H "Authorization: Bearer <token>"` to each `curl` request.
 List the available models with `curl "http://127.0.0.1:8082/v1/models?view=messages"`.
 
+FCC listens on `127.0.0.1` by default. To reach it from other devices, set
+`HOST=0.0.0.0` and also set `PROXY_AUTH_ENABLED=true` with your own
+`ANTHROPIC_AUTH_TOKEN`; otherwise anyone on your network can use your providers.
+
 [`POST /v1/messages`](https://platform.claude.com/docs/en/api/messages):
 
 ```bash
@@ -495,6 +499,7 @@ in **Admin UI → Messaging**, then click **Apply**.
    In groups, grant the bot permission to delete messages.
 3. Set **Messaging Platform** to **telegram**.
 4. Enter **Telegram Bot Token**, **Allowed Telegram User ID**, and an absolute **Allowed Directory**.
+   The bot ignores every message until **Allowed Telegram User ID** is set.
 5. Apply the settings and restart the server if requested.
 
 </details>

@@ -328,6 +328,7 @@ def test_settings_defaults_are_valid_and_nonempty() -> None:
     assert settings.enable_web_server_tools is True
     assert settings.proxy_auth_enabled is False
     assert settings.proxy_auth_token == "freecc"
+    assert settings.host == "127.0.0.1"
     fields: list[tuple[str, object]] = list(settings)
     assert [
         name for name, value in fields if isinstance(value, str) and not value
